@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+# Kbuild takes precedence over the unmodified vendor Makefile.  $(src) is
+# absolute for a standalone external build and relative when built via wifi/.
+btif-src := $(abspath $(src))
+ccflags-y += -I$(btif-src)/inc -I$(btif-src)/plat_inc
+ccflags-y += -DCONFIG_MTK_BTIF=1
+ccflags-y += -DBTIF_DBG_SUPPORT=0
+
+obj-m += btif_drv.o
+btif_drv-y := mtk_btif.o mtk_btif_exp.o btif_dma_plat.o btif_plat.o

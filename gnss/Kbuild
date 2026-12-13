@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += mtk_stp_gnss.o
+
+ccflags-y += -DMTK_WCN_WMT_STP_EXP_SYMBOL_ABSTRACT -DWMT_IDC_SUPPORT=0
+ccflags-y += -Wno-macro-redefined
+ccflags-y += -I$(src)/../compat
+ccflags-y += -I$(src)/../connectivity/common/common_main/include
+ccflags-y += -I$(src)/../connectivity/common/common_main/linux/include

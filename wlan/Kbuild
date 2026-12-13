@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Retain the vendor MT6768 source list and rebase it for this external module.
+wlan_src := $(src)
+wlan_core := ../connectivity/wlan/core/gen4m
+wlan_adaptor := ../connectivity/wlan/adaptor
+wlan_connectivity := $(abspath $(src)/../connectivity)
+
+# Android platform services are absent in mainline; WMT remains the power API.
+override CONFIG_MTK_AEE_FEATURE := n
+override CONFIG_MTK_WIFI_CCCI_SUPPORT := n
+override MTK_MET_PROFILING_SUPPORT := no
+override MTK_ANDROID_EMI := n
+override CONFIG_WLAN_PLATFORM := mainline
+BRANCH := android0-0
+
+src := $(abspath $(wlan_src)/$(wlan_core))
+include $(src)/Kbuild.6768
+wlan_drv_gen4m_6768-objs := $(addprefix $(wlan_core)/,$(wlan_drv_gen4m_6768-objs))
+ccflags-y := $(filter-out -DCFG_MTK_WIFI_PLAT_ALPS=1 -DCFG_SUPPORT_MET_LOG=1,$(ccflags-y))
+ccflags-y += -DCFG_MTK_WIFI_PLAT_ALPS=0 -DCFG_SUPPORT_MET_LOG=0
+ccflags-y += -DCONFIG_MTK_WCN_MAINLINE=1 -Wno-macro-redefined
+
+src := $(abspath $(wlan_src)/$(wlan_adaptor))
+MODULE_NAME := wmt_chrdev_wifi
+CONNAC_VER := 1_0
+include $(src)/Kbuild
+wmt_chrdev_wifi-objs := $(addprefix $(wlan_adaptor)/,$(wmt_chrdev_wifi-objs))
+
+src := $(wlan_src)
+ccflags-y += -I$(abspath $(src)/../compat)
+ccflags-y += -include $(abspath $(src)/../compat/mainline.h)
+ccflags-y += -I$(wlan_connectivity)/common/common_main/include
+ccflags-y += -I$(wlan_connectivity)/common/common_main/linux/include
